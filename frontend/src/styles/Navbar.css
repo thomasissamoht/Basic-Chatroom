@@ -1,0 +1,63 @@
+/* frontend/src/styles/Navbar.css */
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background-color: var(--card-background-color, #ffffff); /* White background */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+    height: 60px; /* Fixed height */
+}
+
+.navbar-left {
+    display: flex;
+    gap: 15px; /* Space between links */
+}
+
+.navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px; /* Space between items */
+}
+
+.navbar-link {
+    color: var(--primary-color, #005ff9);
+    text-decoration: none;
+    font-weight: 500;
+    padding: 5px 0; /* Add some padding for easier clicking */
+    transition: color 0.2s ease;
+}
+
+.navbar-link:hover {
+    color: var(--primary-hover-color, #004cc1);
+    text-decoration: none; /* Keep underline off */
+}
+
+.navbar-avatar {
+    width: 36px; /* Size of avatar */
+    height: 36px;
+    border-radius: 50%; /* Make it circular */
+    object-fit: cover; /* Ensure image covers the area well */
+    border: 1px solid var(--border-color, #ccc); /* Optional border */
+}
+
+.navbar-welcome {
+    color: var(--text-secondary-color, #444);
+    font-size: 0.9em;
+}
+
+.navbar-logout-button {
+    background-color: #6c757d; /* Grey background */
+    color: white;
+    border: none;
+    padding: 8px 15px; /* Button padding */
+    border-radius: 20px; /* Match other buttons */
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: background-color 0.2s ease;
+}
+
+.navbar-logout-button:hover {
+    background-color: #5a6268;
+}

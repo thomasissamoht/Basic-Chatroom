@@ -1,0 +1,97 @@
+/* frontend/src/styles/index.css */
+
+/* Define CSS variables for easier theming */
+:root {
+  --primary-color: #005ff9; /* Skype blue */
+  --primary-hover-color: #004cc1;
+  --background-color: #f0f2f5; /* Lighter grey background */
+  --card-background-color: #ffffff;
+  --text-color: #1a1a1a;
+  --text-secondary-color: #444;
+  --border-color: #ccc;
+  --input-background: #f9f9f9;
+  --message-background: #e5f3ff;
+  --system-message-background: #f8f9fa; /* Background for system messages */
+
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color: var(--text-color);
+  background-color: var(--background-color);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Apply styles to the root HTML element */
+html {
+  height: 100%; /* Ensure HTML takes full height */
+  overflow: hidden; /* Prevent scrolling on the HTML element */
+}
+
+/* Apply styles to the body element */
+body {
+  margin: 0; /* Remove default body margin */
+  min-width: 320px;
+  min-height: 100vh; /* Ensure body takes at least full viewport height */
+  height: 100%; /* Ensure body also takes full height */
+  background-color: var(--background-color); /* Ensure body background matches root */
+  overflow: hidden; /* Prevent scrolling on the BODY element */
+  /* Note: overflow: hidden on body often suffices, but adding to html provides extra assurance */
+}
+
+/* Ensure the root element for React app also takes full height */
+#root {
+    height: 100%;
+    /* display: flex; */ /* Remove flex if App.css handles layout */
+    /* flex-direction: column; */ /* Remove flex if App.css handles layout */
+}
+
+
+/* --- Basic Element Styling --- */
+
+/* Basic link styling */
+a {
+  font-weight: 500;
+  color: var(--primary-color);
+  text-decoration: none; /* Remove underline by default */
+}
+a:hover {
+  color: var(--primary-hover-color);
+  text-decoration: underline; /* Add underline on hover */
+}
+
+/* Basic button styling */
+button {
+  border-radius: 20px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: var(--primary-color);
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.25s, border-color 0.25s;
+}
+button:hover {
+  background-color: var(--primary-hover-color);
+}
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
+/* Basic heading styling */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-color);
+  margin-top: 0; /* Remove default top margins often */
+}
+
+/* Ensure box-sizing is consistent */
+*, *::before, *::after {
+  box-sizing: border-box;
+}

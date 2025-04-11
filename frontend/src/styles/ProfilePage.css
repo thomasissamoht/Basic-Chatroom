@@ -1,0 +1,121 @@
+/* frontend/src/styles/ProfilePage.css */
+
+.profile-container {
+    max-width: 600px;
+    margin: 40px auto; /* Center the container */
+    padding: 30px 40px;
+    background-color: var(--card-background-color, #ffffff);
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.profile-container h2 {
+    margin-bottom: 30px;
+    color: var(--text-color, #1a1a1a);
+}
+
+.profile-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 25px; /* Space between elements */
+}
+
+.avatar-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.profile-avatar-preview {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%; /* Circular avatar */
+    object-fit: cover; /* Maintain aspect ratio */
+    border: 3px solid var(--border-color, #eee);
+    cursor: pointer;
+    transition: filter 0.2s ease;
+}
+
+.profile-avatar-preview:hover {
+    filter: brightness(0.9); /* Slight dim effect on hover */
+}
+
+.change-picture-button {
+    background-color: var(--text-secondary-color, #6c757d);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: background-color 0.2s ease;
+}
+.change-picture-button:hover {
+    background-color: #5a6268;
+}
+.change-picture-button:disabled {
+    background-color: #adb5bd;
+    cursor: not-allowed;
+}
+
+.profile-info {
+    text-align: left;
+    width: 100%;
+    max-width: 350px; /* Limit width of info section */
+    margin: 0 auto; /* Center the info section */
+    border-top: 1px solid var(--border-color, #eee);
+    padding-top: 20px;
+}
+
+.profile-info p {
+    margin-bottom: 10px;
+    font-size: 1em;
+    color: var(--text-secondary-color, #444);
+}
+.profile-info strong {
+    color: var(--text-color, #1a1a1a);
+    margin-right: 5px;
+}
+
+
+.profile-error {
+    color: #dc3545; /* Bootstrap danger color */
+    font-size: 0.9em;
+    margin-top: 10px;
+}
+
+.profile-success {
+    color: #28a745; /* Bootstrap success color */
+    font-size: 0.9em;
+    margin-top: 10px;
+}
+
+.save-profile-button {
+    background-color: var(--primary-color, #005ff9);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+    margin-top: 15px;
+}
+.save-profile-button:hover {
+    background-color: var(--primary-hover-color, #004cc1);
+}
+.save-profile-button:disabled {
+    background-color: #a0c7ff; /* Lighter blue when disabled */
+    cursor: not-allowed;
+}
+
+.profile-container.loading {
+    text-align: center;
+    padding: 50px;
+    color: var(--text-secondary-color, #666);
+}

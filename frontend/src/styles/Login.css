@@ -1,0 +1,84 @@
+/* --- START OF FILE Login.css --- */
+
+.login-card {
+    max-width: 450px; /* Slightly adjusted width */
+    margin: 100px auto; /* Center the card vertically and horizontally */
+    padding: 40px; /* Increased padding */
+    background-color: var(--card-background-color, #ffffff); /* Use variable, fallback to white */
+    border-radius: 12px;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1); /* Slightly deeper shadow */
+    text-align: center;
+    /* Font family inherited from index.css */
+}
+
+.login-title {
+    color: var(--text-color, #1a1a1a);
+    font-size: 28px; /* Larger title */
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+.login-prompt {
+    color: var(--text-secondary-color, #444);
+    font-size: 16px; /* Adjusted size */
+    margin-bottom: 25px;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px; /* Increased gap */
+    align-items: stretch; /* Stretch inputs full width */
+}
+
+.login-input {
+    width: 100%; /* Full width of the form */
+    padding: 14px; /* Increased padding */
+    border: 1px solid var(--border-color, #ccc);
+    border-radius: 8px;
+    font-size: 16px;
+    background-color: var(--input-background, #f9f9f9);
+    color: var(--text-color, #1a1a1a);
+    box-sizing: border-box;
+}
+
+.login-input:focus {
+    outline: none;
+    border-color: var(--primary-color, #005ff9); /* Skype blue on focus */
+    box-shadow: 0 0 0 3px rgba(0, 95, 249, 0.2); /* Softer focus ring */
+}
+
+.login-button {
+    padding: 14px 30px; /* Adjusted padding */
+    background-color: var(--primary-color, #005ff9); /* Skype blue */
+    color: white;
+    border: none;
+    border-radius: 8px; /* Match input radius */
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: background-color 0.2s ease; /* Smooth transition */
+    margin-top: 10px; /* Space above button */
+}
+
+.login-button:hover {
+    background-color: var(--primary-hover-color, #004cc1);
+}
+
+/* Style for links (e.g., "Need an account? Register") */
+.auth-link {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.auth-link a {
+    color: var(--primary-color, #005ff9);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.auth-link a:hover {
+    text-decoration: underline;
+}
+
+/* --- END OF FILE Login.css --- */

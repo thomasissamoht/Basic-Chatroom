@@ -1,0 +1,43 @@
+/* --- START OF FILE Sidebar.css --- */
+
+.sidebar {
+    width: 200px;
+    background-color: #fff; /* Match chat room card */
+    padding: 20px;
+    border-radius: 12px; /* Match chat room card */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Match chat room card shadow */
+    /* Removed fixed height - let flexbox handle height */
+    display: flex;
+    flex-direction: column;
+    align-self: stretch; /* Make sidebar stretch vertically in flex layout */
+}
+
+.sidebar h3 {
+    color: #1a1a1a;
+    font-size: 18px;
+    margin-bottom: 10px;
+    text-align: center; /* Center title */
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin: 0; /* Remove default margin */
+    flex-grow: 1; /* Allow the list to take up remaining space */
+    overflow-y: auto; /* Add scrollbar if the list is too long */
+}
+
+.sidebar li {
+    color: #333;
+    margin: 8px 0; /* Increased margin */
+    padding: 5px; /* Add padding */
+    font-size: 14px;
+    border-bottom: 1px solid #eee; /* Separator */
+    text-align: center; /* Center user names */
+}
+
+.sidebar li:last-child {
+    border-bottom: none; /* Remove border for last item */
+}
+
+/* --- END OF FILE Sidebar.css --- */

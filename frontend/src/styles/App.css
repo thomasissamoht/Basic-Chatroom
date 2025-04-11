@@ -1,0 +1,43 @@
+/* frontend/src/styles/App.css */
+
+/* This container is rendered BY pages like ChatPage, ProfilePage */
+/* It defines the layout for the main content area BELOW the navbar */
+.app-container {
+  /* background-color: #e0e0e0; */ /* Background is set by index.css body */
+  /* Use flexbox to manage content within the page container */
+  display: flex;
+  flex-direction: column; /* Stack content vertically */
+  align-items: center; /* Center content horizontally */
+  width: 100%;
+  height: 100%; /* Fill the height provided by the <main> tag in App.jsx */
+  padding: 20px; /* Padding around the content */
+  box-sizing: border-box;
+  overflow-y: auto; /* Allow this container to scroll if its content overflows */
+                     /* This might be needed if a page's content is taller than the container */
+}
+
+/* Specific layout for the chat page structure */
+.chat-layout {
+  display: flex;
+  width: 100%;
+  max-width: 900px; /* Max width for sidebar + chat area */
+  gap: 20px; /* Space between sidebar and chat content */
+  /* Ensure chat layout takes available height within app-container */
+  /* flex-grow: 1; */ /* Removed flex-grow, height: 100% should work better with parent flex */
+  height: 100%; /* Make chat-layout try to fill its container (.app-container) */
+  max-height: calc(100% - 40px); /* Account for padding in app-container, adjust if needed */
+
+}
+
+/* Container specifically for the chat window and input area */
+.chat-content {
+  flex: 1; /* Allows chat content to take up remaining horizontal space */
+  display: flex; /* Use flex to manage inner elements */
+  flex-direction: column; /* Stack elements vertically */
+  align-items: center; /* Center chat room card horizontally */
+  /* Ensure chat content doesn't exceed parent height */
+  height: 100%; /* Make chat-content try to fill its container (.chat-layout) */
+  overflow: hidden; /* Prevent chat-content itself from scrolling */
+}
+
+/* Note: Height of .chat-room inside .chat-content is handled by Home.css */
