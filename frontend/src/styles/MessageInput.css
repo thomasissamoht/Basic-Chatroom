@@ -1,101 +1,31 @@
 /* frontend/src/styles/MessageInput.css */
 
 .chat-input-container {
-    padding: 5px 0; /* Add some padding around the input area */
+    padding: 10px 0 5px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
 }
 
 .upload-error-message {
-    color: #dc3545; /* Red color for errors */
-    font-size: 0.8em;
-    text-align: center;
-    margin-bottom: 5px;
+    color: #dc3545; font-size: 0.8em; text-align: center;
     padding: 0 10px;
 }
 
-.code-mode-controls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 10px 5px 10px; /* Padding below controls */
-    opacity: 0.6; /* Slightly faded when inactive */
-    transition: opacity 0.2s ease-in-out;
-}
-.code-mode-controls.active {
-    opacity: 1; /* Fully visible when active */
-}
+/* --- REMOVED Code Mode Styles --- */
+/* .code-mode-controls { ... } */
+/* .code-mode-toggle { ... } */
+/* .language-select { ... } */
+/* .code-input-textarea { ... } */
+/* .code-input-textarea:focus { ... } */
 
-.code-mode-toggle {
-    background: none;
-    border: 1px solid var(--border-color, #ccc);
-    color: var(--text-secondary-color, #555);
-    padding: 4px 8px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 1.1em; /* Make icon slightly larger */
-    line-height: 1; /* Ensure proper vertical alignment */
+/* Text Input */
+.text-input-field { /* Ensure this is styled if it was relying on code styles */
+    flex: 1; padding: 10px 15px; border: 1px solid #ced4da; border-radius: 20px;
+    font-size: 14px; background-color: #fff; color: var(--text-color, #1a1a1a);
 }
-.code-mode-toggle:hover {
-    background-color: #eee;
-    border-color: #bbb;
-}
+.text-input-field:focus { outline: none; border-color: var(--primary-color, #005ff9); box-shadow: 0 0 0 3px rgba(0, 95, 249, 0.2); }
 
-.language-select {
-    padding: 5px 8px;
-    border: 1px solid var(--border-color, #ccc);
-    border-radius: 4px;
-    font-size: 0.9em;
-    background-color: #fff;
-    flex-grow: 1; /* Allow select to take space */
-    max-width: 150px; /* Limit width */
-}
-
-
-/* Ensure chat-input itself doesn't have conflicting top border/padding */
-.chat-input {
-    border-top: none;
-    padding-top: 0;
-}
-
-/* Base styles for text input (can inherit from Home.css or be specific) */
-.text-input-field {
-    flex: 1;
-    padding: 10px 15px;
-    border: 1px solid var(--border-color, #ccc);
-    border-radius: 20px;
-    font-size: 14px;
-    background-color: #fff;
-    color: var(--text-color, #1a1a1a);
-}
-.text-input-field:focus {
-    outline: none;
-    border-color: var(--primary-color, #005ff9);
-    box-shadow: 0 0 0 3px rgba(0, 95, 249, 0.2);
-}
-
-
-/* Specific styles for the code input textarea */
-.code-input-textarea {
-    flex: 1; /* Take available space */
-    padding: 10px 15px;
-    border: 1px solid var(--primary-color, #005ff9); /* Blue border indicates code mode */
-    border-radius: 8px; /* Less rounded than text input */
-    font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace; /* Monospace font */
-    font-size: 0.9em; /* Slightly smaller font for code */
-    line-height: 1.4;
-    background-color: var(--input-background, #f9f9f9); /* Slightly different background */
-    color: var(--text-color, #1a1a1a);
-    resize: vertical; /* Allow vertical resizing */
-    min-height: 60px; /* Minimum height */
-    box-shadow: inset 0 1px 2px rgba(0,0,0,0.075);
-}
-
-.code-input-textarea:focus {
-    outline: none;
-    border-color: var(--primary-hover-color, #004cc1);
-    box-shadow: 0 0 0 3px rgba(0, 95, 249, 0.2), inset 0 1px 2px rgba(0,0,0,0.075);
-}
 
 /* Adjust attach button margin */
-.chat-input .file-input-label {
-    margin-right: 5px; /* Ensure consistent spacing */
-}
+.chat-input .file-input-label { margin-right: 5px; }

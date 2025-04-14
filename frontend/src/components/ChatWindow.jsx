@@ -1,115 +1,83 @@
 // src/components/ChatWindow.jsx
 import React, { useEffect, useRef } from 'react';
-import '../styles/Home.css'; // Message styles
 
-// Helper function to resolve potentially relative URLs from the backend
-const resolveUrl = (baseUrl, relativeUrl) => {
-    if (!relativeUrl) return '';
-    // If url is already absolute, return it
-    if (relativeUrl.startsWith('http://') || relativeUrl.startsWith('https://') || relativeUrl.startsWith('//')) {
-        return relativeUrl;
-    }
-    // Otherwise, combine with base URL
-    try {
-        // Ensure base URL doesn't end with '/' if relative doesn't start with '/'
-        const cleanedBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
-        const cleanedRelative = relativeUrl.startsWith('/') ? relativeUrl : `/${relativeUrl}`;
-        return `${cleanedBase}${cleanedRelative}`;
-    } catch (e) {
-        console.error("URL resolution error:", e);
-        return relativeUrl; // Fallback
-    }
-};
+// REMOVED: highlight.js imports and registration
+// import hljs from 'highlight.js';
+// import ... various languages ...
+// hljs.registerLanguage(...)
 
+// Import Marked and DOMPurify (Keep for Markdown)
+import { marked } from 'marked';
+import DOMPurify from 'dompurify';
 
-function ChatWindow({ messages, backendUrlBase }) { // Receive messages and backend base URL
-    const messagesEndRef = useRef(null);
+marked.setOptions({
+  breaks: true,
+  gfm: true,
+});
 
-    const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    };
+import '../styles/Home.css';
+import '../styles/ChatWindow.css'; // Keep this for general message styling
 
-    useEffect(() => {
-        scrollToBottom();
-    }, [messages]); // Scroll whenever messages change
+// Helper function to resolve URLs (Keep)
+const resolveUrl = (baseUrl, relativeUrl) => { /* ... same as before ... */ if(!relativeUrl)return'';if(relativeUrl.startsWith('http:')||relativeUrl.startsWith('https:')||relativeUrl.startsWith('//'))return relativeUrl;try{const cB=baseUrl.endsWith('/')?baseUrl.slice(0,-1):baseUrl;const cR=relativeUrl.startsWith('/')?relativeUrl:`/${relativeUrl}`;return`${cB}${cR}`; }catch(e){console.error("URL resolution error:",e);return relativeUrl;}};
 
-    const formatTimestamp = (isoString) => {
-        if (!isoString) return '';
-        try {
-            return new Date(isoString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        } catch (e) { return ''; }
-    }
+// Component to display individual messages
+function MessageItem({ msg, backendUrlBase }) {
+    // REMOVED: codeBlockRef
 
-    // --- Function to render message content based on type ---
-    const renderMessageContent = (msg) => {
-        // Resolve the URL before using it
+    // REMOVED: useEffect for highlight.js
+
+    const formatTimestamp = (isoString) => { /* ... as before ... */ if (!isoString) return ''; try { return new Date(isoString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+
+    // REMOVED: handleCopyCode function
+
+    // Render message content based on type (Removed 'code' case)
+    const renderMessageContent = () => {
         const fileUrl = resolveUrl(backendUrlBase, msg.url);
-
         switch (msg.type) {
-            case 'image':
-                return (
-                    <a href={fileUrl} target="_blank" rel="noopener noreferrer" title={`View image: ${msg.originalName}`}>
-                        <img
-                            src={fileUrl}
-                            alt={msg.originalName || 'Uploaded image'}
-                            style={{ maxWidth: '200px', maxHeight: '200px', display: 'block', marginTop: '5px', borderRadius: '5px' }}
-                        />
-                    </a>
-                );
-            case 'video':
-                return (
-                    <video
-                        controls
-                        src={fileUrl}
-                        style={{ maxWidth: '300px', display: 'block', marginTop: '5px', borderRadius: '5px' }}
-                        title={msg.originalName}
-                    >
-                        Your browser does not support the video tag. <a href={fileUrl} target="_blank" rel="noopener noreferrer">Download video</a>
-                    </video>
-                );
-            case 'audio':
-                return (
-                    <audio
-                        controls
-                        src={fileUrl}
-                        style={{ display: 'block', marginTop: '5px', width: '100%', maxWidth: '300px' }}
-                        title={msg.originalName}
-                    >
-                        Your browser does not support the audio element. <a href={fileUrl} target="_blank" rel="noopener noreferrer">Download audio</a>
-                    </audio>
-                );
-            case 'file': // Generic file type
-                return (
-                     <a href={fileUrl} target="_blank" rel="noopener noreferrer" title={`Download file: ${msg.originalName}`}>
-                        📄 {msg.originalName || 'Download File'} ({msg.fileType})
-                     </a>
-                 );
+            // REMOVED 'code' case
+            // case 'code': return (...)
+            case 'image': return ( <a href={fileUrl} target="_blank" rel="noopener noreferrer" title={`View image: ${msg.originalName}`}><img src={fileUrl} alt={msg.originalName||'Uploaded image'} className="chat-image-preview"/></a> );
+            case 'video': return ( <video controls src={fileUrl} className="chat-video-preview" title={msg.originalName}>Video not supported.<a href={fileUrl} target="_blank" rel="noopener noreferrer">Download</a></video>);
+            case 'audio': return ( <audio controls src={fileUrl} className="chat-audio-player" title={msg.originalName}>Audio not supported.<a href={fileUrl} target="_blank" rel="noopener noreferrer">Download</a></audio>);
+            case 'file': return ( <a href={fileUrl} target="_blank" rel="noopener noreferrer" title={`Download file: ${msg.originalName}`} className="chat-file-link">📄 {msg.originalName||'Download File'} ({msg.fileType})</a> );
             case 'text':
-            default: // Default to text
-                return msg.message;
+            default:
+                // Parse Markdown and Sanitize (Keep this)
+                const rawHtml = marked.parse(msg.message || '');
+                const cleanHtml = DOMPurify.sanitize(rawHtml);
+                return <span dangerouslySetInnerHTML={{ __html: cleanHtml }} />;
         }
     };
 
+     // --- Message Structure ---
+    return (
+        <div className={msg.sender === 'System' ? 'system-message' : 'user-message'} data-sender={msg.sender}>
+            {/* Optional Avatar */}
+            {/* {msg.sender !== 'System' && msg.senderPic && ( <img src={resolveUrl(backendUrlBase, msg.senderPic)} alt={`${msg.sender}'s avatar`} className="message-avatar" /> )} */}
+            <div className="message-content">
+                {msg.sender !== 'System' && ( <strong className="message-sender">{msg.sender}</strong> )}
+                {renderMessageContent()}
+                <span className="message-timestamp"> {formatTimestamp(msg.sent_time)} </span>
+            </div>
+        </div>
+    );
+}
+
+
+// Main ChatWindow component
+function ChatWindow({ messages, backendUrlBase }) {
+    const messagesEndRef = useRef(null);
+
+    const scrollToBottom = () => { messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }); };
+
+    useEffect(() => { scrollToBottom(); }, [messages]);
 
     return (
         <div className="chat-messages">
             {messages.map((msg, index) => (
-                <div key={index} className={msg.sender === 'System' ? 'system-message' : 'user-message'}>
-                    {/* Display sender and timestamp */}
-                    {msg.sender !== 'System' && (
-                        <strong title={`User ID: ${msg.senderId}`}>{msg.sender}: </strong> // Use senderId if available for tooltip
-                    )}
-
-                    {/* Render the appropriate content */}
-                    {renderMessageContent(msg)}
-
-                    {/* Display timestamp */}
-                    <span style={{ fontSize: '0.7em', marginLeft: '10px', color: '#666', display: 'block', textAlign: msg.sender === 'System' ? 'center' : 'right', marginTop: '3px' }}>
-                         {formatTimestamp(msg.sent_time)}
-                    </span>
-                </div>
+                <MessageItem key={msg._id || index} msg={msg} backendUrlBase={backendUrlBase} />
             ))}
-            {/* Empty div for scrolling */}
             <div ref={messagesEndRef} id="message-end-marker"/>
         </div>
     );
