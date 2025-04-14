@@ -1,0 +1,101 @@
+/* frontend/src/styles/CodeEditorPage.css */
+
+.code-editor-page-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%; /* Fill the <main> container from App.jsx */
+    width: 100%;
+    background-color: #1c1e22; /* Dark background */
+    color: #abb2bf; /* Default light text */
+}
+
+.editor-header {
+    padding: 10px 20px;
+    background-color: #282c34; /* Slightly lighter dark header */
+    border-bottom: 1px solid #3f444f;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0; /* Prevent header from shrinking */
+    min-height: 40px; /* Ensure minimum header height */
+    box-sizing: border-box;
+}
+
+.editor-header h3 {
+    margin: 0;
+    font-size: 1.1em;
+    color: #ffffff;
+    white-space: nowrap; /* Prevent title wrapping */
+    overflow: hidden;
+    text-overflow: ellipsis; /* Add ellipsis if title too long */
+    margin-right: 15px; /* Space between title and controls */
+}
+
+.editor-header span {
+    font-size: 0.9em;
+    opacity: 0.8;
+    white-space: nowrap; /* Prevent status wrapping */
+}
+
+/* Container for language selector */
+.language-selector-container {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Space between label and select */
+    margin: 0 15px; /* Margin around the selector */
+}
+
+.language-selector-container label {
+    font-size: 0.9em;
+    opacity: 0.9;
+    white-space: nowrap;
+}
+
+.language-select-dropdown {
+    padding: 4px 8px;
+    border: 1px solid #3f444f; /* Darker border */
+    border-radius: 4px;
+    font-size: 0.9em;
+    background-color: #3b4048; /* Darker background for select */
+    color: #abb2bf; /* Light text */
+    cursor: pointer;
+}
+.language-select-dropdown:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.loading-indicator {
+    flex-grow: 1; /* Take remaining space while loading */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.2em;
+    color: #6c757d;
+}
+
+/* Ensure CodeMirror component itself takes necessary space */
+.codemirror-editor-instance {
+   flex-grow: 1; /* Allow editor to fill remaining vertical space */
+   overflow: hidden; /* Prevent container itself from scrolling */
+}
+
+/* Style the container CodeMirror creates */
+.codemirror-editor-instance .cm-editor {
+    height: 100%; /* Make editor fill its container */
+    font-size: 14px; /* Adjust base font size */
+}
+
+/* Optional: Style the scrollbars within CodeMirror */
+.codemirror-editor-instance .cm-scroller::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.codemirror-editor-instance .cm-scroller::-webkit-scrollbar-track {
+  background: #282c34; /* Match header background */
+}
+.codemirror-editor-instance .cm-scroller::-webkit-scrollbar-thumb {
+  background-color: #4b515d; /* Scrollbar thumb color */
+  border-radius: 4px;
+  border: 2px solid #282c34; /* Creates padding around thumb */
+}
