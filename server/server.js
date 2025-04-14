@@ -58,179 +58,119 @@ app.post('/api/auth/login', async (req, res) => { try { const { username, passwo
 
 // --- Socket.IO Logic ---
 const activeUsers = new Map();
+const usersTyping = new Set(); // --- Set to store usernames of users currently typing ---
+
+// Broadcasts the current list of typing users to everyone EXCEPT the sender
+const broadcastTypingUsers = (originatingSocket = null) => {
+    const typingUsernames = Array.from(usersTyping);
+    // Use broadcast if a socket is provided, otherwise emit to all
+    const target = originatingSocket ? originatingSocket.broadcast : io;
+    target.emit('typing_users_update', typingUsernames);
+    // console.log("Broadcasted typing users:", typingUsernames); // Optional log
+};
+
+
 io.use((socket, next) => { const t=socket.handshake.auth.token; if(!t)return next(new Error('Auth error: Token missing')); try{const d=jwt.verify(t,JWT_SECRET);socket.userData={userId:d.userId,username:d.username};next();}catch(e){console.error("Socket Auth Error:",e.message);next(new Error('Auth error: Invalid token'));}});
 
-// --- Start of io.on('connection', ...) ---
 io.on('connection', async (socket) => {
-    // --- Error Handling Wrapper ---
-    // Wrap the entire connection handler in a try...catch
-    // to catch any synchronous errors during setup.
     try {
-        const { userId, username } = socket.userData; // Get user data from middleware
+        const { userId, username } = socket.userData;
         console.log(`User connecting: ${username} (Socket: ${socket.id})`);
 
-        // --- Check for Reconnection ---
-        let isReconnection = false;
-        let oldSocketId = null;
-        for (let [id, userObj] of activeUsers.entries()) {
-            if (userObj.userId === userId) {
-                console.log(`${username} already has an active session. Updating socket ID.`);
-                isReconnection = true;
-                oldSocketId = id;
-                break;
-            }
-        }
-        // Remove old entry before adding new one
-        if (oldSocketId) {
-            activeUsers.delete(oldSocketId);
-        }
-        // --- End Reconnection Check ---
+        let isReconnection = false; let oldSocketId = null;
+        for (let [id, userObj] of activeUsers.entries()) { /* ... reconnection check ... */
+            if (userObj.userId === userId) { isReconnection = true; oldSocketId = id; break; } }
+        if (oldSocketId) { activeUsers.delete(oldSocketId); }
 
-        // Add/update user in active list
         activeUsers.set(socket.id, { userId, username });
         console.log(`User added/updated in active list: ${username}`);
 
-        // --- Emit Join Message Logic ---
-        const joinMessage = {
-            sender: 'System', message: `${username} has joined the chat.`,
-            type: 'text', sent_time: new Date().toISOString()
-        };
-        // Broadcast to OTHERS if it's not a reconnection
-        if (!isReconnection) {
-            socket.broadcast.emit('chat_message', joinMessage);
-            console.log(`Broadcasted join message for ${username} to others.`);
-        }
-        // --- End Join Message Logic ---
+        const joinMessage = { sender: 'System', message: `${username} has joined the chat.`, type: 'text', sent_time: new Date().toISOString() };
+        if (!isReconnection) { socket.broadcast.emit('chat_message', joinMessage); console.log(`Broadcasted join message for ${username} to others.`); }
 
-        // Broadcast updated active user list
         io.emit('active_users', Array.from(activeUsers.values()));
         console.log("Emitted updated active user list.");
 
-        // --- Send history AND join/reconnect message to connecting client ---
-        try {
-            const history = await Message.find()
-                .sort({ sent_time: -1 }).limit(50).sort({ sent_time: 1 })
-                .populate('sender', 'username profilePictureUrl');
-            const formattedHistory = history.map(msg => ({ /* ... formatting ... */
-                sender: msg.sender?.username ?? 'Unknown', senderPic: msg.sender?.profilePictureUrl ?? null,
-                message: msg.message, type: msg.type || 'text', language: msg.language,
-                url: msg.url, fileType: msg.fileType, originalName: msg.originalName,
-                sent_time: msg.sent_time,
-            }));
-
-            socket.emit('history', formattedHistory); // Send history first
+        try { // Send history and join/reconnect message
+            const history = await Message.find().sort({ sent_time: -1 }).limit(50).sort({ sent_time: 1 }).populate('sender', 'username profilePictureUrl');
+            const formattedHistory = history.map(msg => ({ /* ... formatting ... */ sender: msg.sender?.username ?? 'Unknown', senderPic: msg.sender?.profilePictureUrl ?? null, message: msg.message, type: msg.type || 'text', language: msg.language, url: msg.url, fileType: msg.fileType, originalName: msg.originalName, sent_time: msg.sent_time, }));
+            socket.emit('history', formattedHistory);
             console.log(`Sent history to ${username}`);
+            if (!isReconnection) { socket.emit('chat_message', joinMessage); console.log(`Sent join message directly to ${username}.`); }
+            else { socket.emit('chat_message', { sender: 'System', message: 'Reconnected successfully.', type: 'text', sent_time: new Date().toISOString() }); console.log(`Sent reconnected message directly to ${username}.`); }
+        } catch (error) { console.error(`Error fetching/sending history for ${username}:`, error); socket.emit('error_message', 'Could not load chat history.'); }
 
-            // Send appropriate system message directly to this client
-            if (!isReconnection) {
-                socket.emit('chat_message', joinMessage);
-                console.log(`Sent join message directly to ${username}.`);
-            } else {
-                socket.emit('chat_message', { sender: 'System', message: 'Reconnected successfully.', type: 'text', sent_time: new Date().toISOString() });
-                console.log(`Sent reconnected message directly to ${username}.`);
-            }
-        } catch (error) {
-            console.error(`Error fetching/sending history for ${username}:`, error);
-            socket.emit('error_message', 'Could not load chat history.');
-        }
-
-        // --- ATTACH MESSAGE LISTENERS ---
+        // --- ATTACH LISTENERS ---
         console.log(`Attaching message listeners for ${username} (Socket: ${socket.id})`);
 
-        // Handle incoming text OR code messages
-        socket.on('chat_message', async (data) => {
-             // Add a log inside the handler
-            console.log(`Received 'chat_message' from ${username} (Socket: ${socket.id}):`, data);
-            if (!data || typeof data.message !== 'string' || data.message.length === 0) {
-                 console.warn(`Invalid chat_message payload from ${username}`);
-                 return;
-            }
-            const messageType = data.type === 'code' ? 'code' : 'text';
-            const messageContent = data.message; // Keep whitespace for code
-            const language = messageType === 'code' ? data.language?.toLowerCase() || 'plaintext' : null;
-            const sentTime = new Date();
-            try {
-                const newMessage = new Message({ sender: userId, message: messageContent, type: messageType, language: language, sent_time: sentTime });
-                await newMessage.save();
-                const populatedMsg = await newMessage.populate('sender', 'username profilePictureUrl');
-                // Emit back to ALL clients including sender
-                io.emit('chat_message', {
-                    sender: populatedMsg.sender.username, senderPic: populatedMsg.sender.profilePictureUrl,
-                    message: populatedMsg.message, type: populatedMsg.type, language: populatedMsg.language,
-                    sent_time: populatedMsg.sent_time.toISOString()
-                });
-                 console.log(`Broadcasted ${messageType} message from ${username}`);
-            } catch (error) {
-                console.error(`Error handling chat_message from ${username}:`, error);
-                socket.emit('error_message', `Could not send ${messageType} message.`); // Inform sender of error
+        socket.on('chat_message', async (data) => { /* ... as before ... */
+            console.log(`Received 'chat_message' from ${username} (Socket: ${socket.id}):`, data?.type);
+            if (!data || typeof data.message !== 'string' || data.message.length === 0) { return; } const messageType = data.type === 'code' ? 'code' : 'text'; const messageContent = data.message; const language = messageType === 'code' ? data.language?.toLowerCase() || 'plaintext' : null; const sentTime = new Date();
+            try { const newMessage = new Message({ sender: userId, message: messageContent, type: messageType, language: language, sent_time: sentTime }); await newMessage.save(); const populatedMsg = await newMessage.populate('sender', 'username profilePictureUrl');
+                 io.emit('chat_message', { sender: populatedMsg.sender.username, senderPic: populatedMsg.sender.profilePictureUrl, message: populatedMsg.message, type: populatedMsg.type, language: populatedMsg.language, sent_time: populatedMsg.sent_time.toISOString() }); console.log(`Broadcasted ${messageType} message from ${username}`);
+            } catch (error) { console.error(`Error handling chat_message from ${username}:`, error); socket.emit('error_message', `Could not send ${messageType} message.`); }
+        });
+        socket.on('file_message', async (data) => { /* ... as before ... */
+            console.log(`Received 'file_message' from ${username} (Socket: ${socket.id}):`, data?.originalName); if (!data || !data.url || !data.fileType || !data.originalName) { socket.emit('error_message', 'Invalid file data provided.'); return; } const sentTime = new Date(); let messageType = 'file'; if (data.fileType.startsWith('image/')) messageType = 'image'; else if (data.fileType.startsWith('video/')) messageType = 'video'; else if (data.fileType.startsWith('audio/')) messageType = 'audio';
+            try { const newMessage = new Message({ sender: userId, type: messageType, url: data.url, fileType: data.fileType, originalName: data.originalName, sent_time: sentTime, message: null }); await newMessage.save(); const populatedMsg = await newMessage.populate('sender', 'username profilePictureUrl');
+                io.emit('file_message', { sender: populatedMsg.sender.username, senderPic: populatedMsg.sender.profilePictureUrl, type: populatedMsg.type, url: populatedMsg.url, fileType: populatedMsg.fileType, originalName: populatedMsg.originalName, sent_time: populatedMsg.sent_time.toISOString() }); console.log(`Broadcasted ${messageType} message from ${username}`);
+            } catch (error) { console.error(`Error handling file_message from ${username}:`, error); socket.emit('error_message', 'Could not send file message.'); }
+        });
+
+        // --- Typing Indicator Listeners ---
+        socket.on('start_typing', () => {
+            if (!usersTyping.has(username)) { // Add user only if not already present
+                console.log(`${username} started typing.`);
+                usersTyping.add(username);
+                // Broadcast update to others
+                broadcastTypingUsers(socket);
             }
         });
 
-        // Handle incoming file messages
-        socket.on('file_message', async (data) => {
-            // Add a log inside the handler
-            console.log(`Received 'file_message' from ${username} (Socket: ${socket.id}):`, data?.originalName);
-            if (!data || !data.url || !data.fileType || !data.originalName) {
-                 console.warn(`Invalid file_message payload from ${username}`);
-                 socket.emit('error_message', 'Invalid file data provided.');
-                 return;
-            }
-            const sentTime = new Date(); let messageType = 'file';
-            if (data.fileType.startsWith('image/')) messageType = 'image';
-            else if (data.fileType.startsWith('video/')) messageType = 'video';
-            else if (data.fileType.startsWith('audio/')) messageType = 'audio';
-            try {
-                const newMessage = new Message({ sender: userId, type: messageType, url: data.url, fileType: data.fileType, originalName: data.originalName, sent_time: sentTime, message: null });
-                await newMessage.save();
-                const populatedMsg = await newMessage.populate('sender', 'username profilePictureUrl');
-                // Emit back to ALL clients including sender
-                io.emit('file_message', {
-                    sender: populatedMsg.sender.username, senderPic: populatedMsg.sender.profilePictureUrl,
-                    type: populatedMsg.type, url: populatedMsg.url, fileType: populatedMsg.fileType,
-                    originalName: populatedMsg.originalName, sent_time: populatedMsg.sent_time.toISOString()
-                });
-                 console.log(`Broadcasted ${messageType} message from ${username}`);
-            } catch (error) {
-                console.error(`Error handling file_message from ${username}:`, error);
-                socket.emit('error_message', 'Could not send file message.'); // Inform sender of error
+        socket.on('stop_typing', () => {
+            if (usersTyping.has(username)) { // Remove user only if present
+                console.log(`${username} stopped typing.`);
+                usersTyping.delete(username);
+                // Broadcast update to others
+                broadcastTypingUsers(socket);
             }
         });
+        // --- End Typing Listeners ---
 
-        // Handle disconnection
+
         socket.on('disconnect', (reason) => {
             console.log(`User disconnecting: ${username} (Socket: ${socket.id}), Reason: ${reason}`);
             const userWhoLeft = activeUsers.get(socket.id);
             activeUsers.delete(socket.id);
 
-            const stillConnected = Array.from(activeUsers.values()).some(user => user.userId === userWhoLeft?.userId);
+            // --- Ensure user is removed from typing list on disconnect ---
+            if (usersTyping.has(username)) {
+                usersTyping.delete(username);
+                // Broadcast typing update immediately if they were typing
+                broadcastTypingUsers(); // Emit to all remaining users
+            }
+            // --- End typing cleanup ---
 
+            const stillConnected = Array.from(activeUsers.values()).some(user => user.userId === userWhoLeft?.userId);
             if (userWhoLeft && !stillConnected) {
-                socket.broadcast.emit('chat_message', {
+                socket.broadcast.emit('chat_message', { /* ... leave message ... */
                     sender: 'System', message: `${userWhoLeft.username} has left the chat.`, type: 'text',
-                    sent_time: new Date().toISOString()
-                });
+                    sent_time: new Date().toISOString() });
                 console.log(`${userWhoLeft.username} fully left.`);
             } else if (userWhoLeft) {
                  console.log(`${userWhoLeft.username} disconnected, but remains connected via another client.`);
             }
-            io.emit('active_users', Array.from(activeUsers.values())); // Update user list for everyone
+            io.emit('active_users', Array.from(activeUsers.values()));
         });
 
         console.log(`Connection setup complete for ${username} (Socket: ${socket.id})`);
 
     } catch (error) {
-        // Catch errors during the initial connection setup phase
         console.error(`Error during connection setup for socket ${socket.id}:`, error);
-        // Optionally emit an error back to the client if possible
-        // socket.emit('error_message', 'Server error during connection setup.');
-        // Disconnect the socket if setup fails critically
         socket.disconnect(true);
     }
 });
 // --- End of io.on('connection', ...) ---
 
-
 // Start Server
-server.listen(PORT, () => { /* ... as before ... */
-    console.log(`Server running on http://localhost:${PORT}`); console.log(`Socket.IO listening on port ${PORT}`); const uploadsDir = path.join(__dirname, 'public/uploads'); const avatarsDir = path.join(__dirname, 'public/uploads/avatars'); if (!fs.existsSync(uploadsDir)){ fs.mkdirSync(uploadsDir, { recursive: true }); } if (!fs.existsSync(avatarsDir)){ fs.mkdirSync(avatarsDir, { recursive: true }); } console.log(`Uploads directory: ${uploadsDir}`); console.log(`Avatars directory: ${avatarsDir}`);
-});
+server.listen(PORT, () => { /* ... as before ... */ console.log(`Server running on http://localhost:${PORT}`); console.log(`Socket.IO listening on port ${PORT}`); const uploadsDir = path.join(__dirname, 'public/uploads'); const avatarsDir = path.join(__dirname, 'public/uploads/avatars'); if (!fs.existsSync(uploadsDir)){ fs.mkdirSync(uploadsDir, { recursive: true }); } if (!fs.existsSync(avatarsDir)){ fs.mkdirSync(avatarsDir, { recursive: true }); } console.log(`Uploads directory: ${uploadsDir}`); console.log(`Avatars directory: ${avatarsDir}`); });

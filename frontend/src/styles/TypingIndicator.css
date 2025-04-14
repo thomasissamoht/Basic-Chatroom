@@ -1,0 +1,22 @@
+/* frontend/src/styles/TypingIndicator.css */
+
+.typing-indicator {
+    min-height: 20px; /* Reserve space even when empty */
+    padding: 0 15px 5px 15px; /* Padding below the chat window */
+    font-size: 0.85em;
+    color: var(--text-secondary-color, #555);
+    font-style: italic;
+    text-align: left;
+    /* Basic animation (optional) */
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+.typing-indicator-placeholder {
+     min-height: 20px; /* Match height */
+     padding: 0 15px 5px 15px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
