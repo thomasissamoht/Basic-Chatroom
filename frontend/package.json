@@ -10,7 +10,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fortawesome/fontawesome-svg-core": "^6.7.2",
+    "@fortawesome/free-solid-svg-icons": "^6.7.2",
+    "@fortawesome/react-fontawesome": "^0.2.2",
     "dompurify": "^3.2.5",
+    "emoji-picker-react": "^4.12.2",
     "highlight.js": "^11.11.1",
     "marked": "^15.0.8",
     "react": "^19.0.0",

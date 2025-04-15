@@ -171,9 +171,9 @@
     color: white;
     border: none;
     border-radius: 20px;
-    padding: 8px 15px; // Adjust padding as needed
+    padding: 8px 15px; 
     font-size: 0.9em;
-    font-weight: 500; // Make text bolder
+    font-weight: 500; 
     cursor: pointer;
     transition: background-color 0.2s ease;
     flex-shrink: 0;
