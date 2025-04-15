@@ -1,0 +1,190 @@
+/* frontend/src/styles/TodoList.css */
+
+/* Container for the entire To-Do list component */
+.todo-list-container {
+    width: 250px; /* Adjust width as needed */
+    background-color: var(--card-background-color, #ffffff);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    height: 100%; /* Try to fill parent height */
+    max-height: inherit; /* Inherit max-height from parent if set */
+    overflow: hidden; /* Prevent container itself from scrolling */
+}
+
+/* Loading state */
+.todo-list.loading {
+    text-align: center;
+    color: #6c757d;
+    padding: 20px;
+}
+
+/* Main To-Do List Section */
+.todo-list {
+    flex-grow: 1; /* Allow list to take up available space */
+    overflow-y: auto; /* Enable scrolling for the task list */
+    margin-bottom: 15px; /* Space above the add task form */
+}
+
+.todo-list h3 {
+    color: var(--text-color, #1a1a1a);
+    font-size: 18px;
+    margin-bottom: 15px;
+    margin-top: 0;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}
+
+.no-tasks-message {
+    text-align: center;
+    color: #6c757d;
+    font-style: italic;
+    font-size: 0.9em;
+    padding: 10px 0;
+}
+
+.task-items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 5px;
+    border-bottom: 1px solid #f0f0f0;
+    transition: background-color 0.2s ease;
+    gap: 8px; /* Space between checkbox, text, creator, delete */
+}
+.task-item:last-child {
+    border-bottom: none;
+}
+.task-item:hover {
+    background-color: #f8f9fa; /* Slight highlight on hover */
+}
+
+.task-checkbox {
+    margin-right: 5px; /* Space after checkbox */
+    cursor: pointer;
+    flex-shrink: 0; /* Prevent checkbox from shrinking */
+}
+
+.task-text {
+    flex-grow: 1; /* Allow text to take available space */
+    font-size: 0.95em;
+    color: var(--text-color, #333);
+    cursor: pointer; /* Make text clickable for checkbox */
+    line-height: 1.3;
+    word-break: break-word; /* Break long task names */
+}
+
+.task-creator {
+    font-size: 0.75em;
+    color: #6c757d;
+    white-space: nowrap; /* Prevent creator name wrapping */
+    margin-left: auto; /* Push towards the right */
+    padding-left: 5px; /* Space before creator */
+    flex-shrink: 0;
+}
+
+.delete-task-button {
+    background: none;
+    border: none;
+    color: #dc3545; /* Red color for delete */
+    font-size: 1.2em;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0 5px;
+    line-height: 1;
+    opacity: 0.5; /* Less prominent */
+    transition: opacity 0.2s ease;
+    flex-shrink: 0;
+}
+.task-item:hover .delete-task-button {
+    opacity: 1; /* Show button clearly on hover */
+}
+.delete-task-button:hover {
+    color: #a71d2a; /* Darker red on hover */
+}
+
+/* Styling for completed tasks */
+.task-item.completed .task-text {
+    text-decoration: line-through;
+    color: #6c757d; /* Grey out completed text */
+}
+.task-item.completed {
+     opacity: 0.7; /* Slightly fade completed items */
+}
+
+
+/* Add Task Form Section */
+.add-task-form {
+    display: flex;
+    align-items: center; /* Vertically align input and button */
+    gap: 8px;
+    margin-top: auto; /* Push form to the bottom */
+    padding-top: 15px; /* Space above form */
+    border-top: 1px solid #eee;
+    flex-shrink: 0; /* Prevent form from shrinking */
+}
+
+.add-task-input {
+    flex-grow: 1;
+    padding: 8px 12px;
+    border: 1px solid var(--border-color, #ccc);
+    border-radius: 20px;
+    font-size: 0.9em;
+}
+.add-task-input:focus {
+    outline: none;
+    border-color: var(--primary-color, #005ff9);
+    box-shadow: 0 0 0 3px rgba(0, 95, 249, 0.2);
+}
+
+/* --- OPTION 1: Circular Icon Button (Verify className="add-task-button" in JSX) --- */
+/*.add-task-button {
+    display: flex !important; // Test with !important 
+    align-items: center;
+    justify-content: center;
+    width: 36px !important;  // Test with !important 
+    height: 36px !important; // Test with !important 
+    padding: 0;
+    background-color: var(--primary-color, #005ff9);
+    color: white; // Color for the icon inside 
+    border: none;
+    border-radius: 50%; // Circular 
+    font-size: 1.2em; // Adjust if icon size needs changing 
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    flex-shrink: 0;
+}*/
+
+
+/* --- OPTION 2: Standard Text Button (Comment out Option 1 if using this) --- */
+
+.add-task-button {
+    background-color: var(--primary-color, #005ff9);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 15px; // Adjust padding as needed
+    font-size: 0.9em;
+    font-weight: 500; // Make text bolder
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    flex-shrink: 0;
+}
+
+
+/* --- Common Hover/Disabled Styles (Apply to chosen option) --- */
+.add-task-button:hover {
+    background-color: var(--primary-hover-color, #004cc1);
+}
+.add-task-button:disabled {
+    background-color: #a0c7ff;
+    cursor: not-allowed;
+}

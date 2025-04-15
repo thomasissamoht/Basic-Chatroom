@@ -23,10 +23,8 @@
   max-width: 900px; /* Max width for sidebar + chat area */
   gap: 20px; /* Space between sidebar and chat content */
   /* Ensure chat layout takes available height within app-container */
-  /* flex-grow: 1; */ /* Removed flex-grow, height: 100% should work better with parent flex */
   height: 100%; /* Make chat-layout try to fill its container (.app-container) */
-  max-height: calc(100% - 40px); /* Account for padding in app-container, adjust if needed */
-
+  /* Removed max-height, relying on height: 100% and parent flexbox */
 }
 
 /* Container specifically for the chat window and input area */

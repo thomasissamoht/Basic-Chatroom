@@ -18,17 +18,30 @@
 .message-content span > a { color: var(--primary-hover-color); text-decoration: underline; } .message-content span > a:hover { text-decoration: none; }
 .message-content span > p { margin: 0 0 0.3em 0; } .message-content span > p:last-child { margin-bottom: 0; }
 
-/* --- REMOVED Code Block Styles --- */
-/* .code-block-wrapper { ... } */
-/* .code-block-wrapper pre { ... } */
-/* .code-block-wrapper pre code.hljs { ... } */
-/* .copy-code-button { ... } */
-
 /* Styles for Media Previews */
 .chat-image-preview, .chat-video-preview, .chat-audio-player, .chat-file-link { margin: 5px 0; width: 100%; max-width: 300px; order: 0; }
 .chat-image-preview { max-height: 200px; display: block; border-radius: 8px; border: 1px solid #eee; object-fit: cover; }
 .chat-video-preview { display: block; border-radius: 8px; border: 1px solid #eee; }
-.chat-audio-player { display: block; height: 45px; }
+
+/* Style the container for the audio player */
+.chat-audio-player {
+    display: block; /* Ensure it behaves like a block */
+    min-height: 45px; /* Ensure minimum height for controls */
+    height: auto; /* Allow height to adjust if needed */
+    width: 100%; /* Make container take available width */
+    max-width: 280px; /* Limit overall width */
+    background-color: #f0f0f0; /* Added light background to see container bounds */
+    border-radius: 5px; /* Optional: round corners */
+    overflow: hidden; /* Hide anything spilling out of container */
+}
+/* Style the actual audio element */
+.chat-audio-player audio {
+    display: block; /* Force block display */
+    width: 100%; /* Make the actual player fill the container */
+    height: 45px; /* Give the player itself a fixed height */
+    /* Browsers should render default controls within this space */
+}
+
 .chat-file-link { display: inline-block; width: auto; padding: 6px 12px; background-color: #f1f3f5; border: 1px solid #dee2e6; border-radius: 4px; color: #495057; text-decoration: none; font-size: 0.9em; }
 .chat-file-link:hover { background-color: #e9ecef; text-decoration: none; color: #343a40; }
 
