@@ -1,0 +1,187 @@
+/* src/styles/WhiteboardPage.css */
+
+.whiteboard-page-container {
+    display: flex;
+    flex-direction: column; /* Stack toolbar and canvas vertically */
+    width: 100%;
+    height: 100%; /* Fill parent (<main>) */
+    overflow: hidden; /* Prevent scrolling on the page container itself */
+    background-color: var(--background-color, #f0f2f5); /* Match app background */
+}
+
+/* --- Toolbar Styles --- */
+.whiteboard-toolbar {
+    display: flex;
+    flex-wrap: wrap; /* Allow sections to wrap on smaller screens */
+    gap: 10px 20px; /* Vertical and horizontal gap */
+    align-items: center;
+    padding: 12px 15px; /* Slightly more vertical padding */
+    background-color: var(--card-background-color, #ffffff);
+    border-bottom: 1px solid var(--border-color, #ccc);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    flex-shrink: 0; /* Prevent toolbar from shrinking vertically */
+    min-height: 50px; /* Ensure minimum height */
+}
+
+.toolbar-section {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Space between items within a section */
+}
+
+.toolbar-section label {
+    font-weight: 500;
+    font-size: 0.9em;
+    color: var(--text-secondary-color, #444);
+    margin-right: 5px;
+    white-space: nowrap; /* Prevent label wrapping */
+}
+
+/* Color Swatches */
+.color-swatch {
+    width: 26px; /* Slightly larger */
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #ccc;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.1);
+    /* Checkerboard for transparent colors */
+    background-image: linear-gradient(45deg, #ddd 25%, transparent 25%), linear-gradient(-45deg, #ddd 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ddd 75%), linear-gradient(-45deg, transparent 75%, #ddd 75%);
+    background-size: 10px 10px;
+    background-position: 0 0, 0 5px, 5px -5px, -5px 0px;
+}
+.color-swatch:hover {
+    transform: scale(1.15); /* More pronounced hover */
+}
+.color-swatch.active {
+    border-color: var(--primary-color, #005ff9);
+    transform: scale(1.15);
+    box-shadow: 0 0 0 3px var(--primary-color, #005ff9); /* Clearer active state */
+}
+/* Native Color Picker Input */
+.color-picker-input {
+    width: 32px; /* Match swatch size roughly */
+    height: 32px;
+    border: 1px solid #ccc; /* Visible border */
+    padding: 0;
+    cursor: pointer;
+    background: none;
+    border-radius: 4px;
+    overflow: hidden;
+    vertical-align: middle; /* Align nicely with buttons */
+}
+.color-picker-input::-webkit-color-swatch-wrapper { padding: 2px; } /* Inner padding */
+.color-picker-input::-webkit-color-swatch { border: none; border-radius: 2px; }
+.color-picker-input::-moz-color-swatch { border: none; border-radius: 2px; }
+
+
+/* Line Width Buttons */
+.width-button {
+    width: 32px; /* Match color picker */
+    height: 32px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    background-color: #f8f9fa;
+    cursor: pointer;
+    padding: 4px; /* Adjust padding */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.1s ease, border-color 0.1s ease;
+    vertical-align: middle;
+}
+.width-button:hover {
+    background-color: #e9ecef;
+}
+.width-button.active {
+    border-color: var(--primary-color, #005ff9);
+    background-color: #e5f3ff;
+}
+.width-indicator {
+    display: block;
+    background-color: #000;
+    width: 100%;
+    border-radius: 2px;
+    transition: height 0.1s ease; /* Smooth transition if width changes */
+    /* Height is set inline via style attribute */
+}
+
+/* Action Buttons Section */
+.actions {
+    margin-left: auto; /* Push actions to the far right */
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.action-button {
+    padding: 6px 14px; /* Adjust padding */
+    font-size: 0.9em;
+    border-radius: 4px;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+    white-space: nowrap;
+}
+.action-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+/* Specific action button colors */
+.action-button.clear { background-color: #dc3545; }
+.action-button.clear:hover:not(:disabled) { background-color: #c82333; }
+.action-button.export-png { background-color: #007bff; }
+.action-button.export-png:hover:not(:disabled) { background-color: #0056b3; }
+.action-button.export-jpg { background-color: #17a2b8; }
+.action-button.export-jpg:hover:not(:disabled) { background-color: #117a8b; }
+
+/* Connection Status Indicator */
+.connection-status {
+    font-size: 0.85em;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 4px;
+    margin-left: 10px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+.connection-status.connected {
+    color: #155724;
+    background-color: #d4edda;
+    border-color: #c3e6cb;
+}
+.connection-status.disconnected {
+    color: #721c24;
+    background-color: #f8d7da;
+    border-color: #f5c6cb;
+}
+
+
+/* --- Canvas Area Styles --- */
+.whiteboard-canvas-area {
+    flex-grow: 1; /* Canvas area takes all remaining vertical space */
+    padding: 15px; /* Padding around the canvas itself */
+    overflow: hidden; /* Prevent this container from showing scrollbars */
+    position: relative; /* For potential absolute positioning inside */
+    display: flex; /* Use flex to easily center canvas if needed */
+    justify-content: center;
+    align-items: center;
+    background-color: var(--background-color, #f0f2f5); /* Match page background */
+}
+
+.whiteboard-canvas {
+    /* Canvas itself uses dimensions set by JS resize function based on parent */
+    /* We just need styling here */
+    background-color: #ffffff; /* White drawing surface */
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+    border-radius: 4px; /* Optional rounded corners */
+    cursor: crosshair; /* Indicate drawing tool */
+    touch-action: none; /* Crucial: Prevent browser default touch actions like scroll/zoom on the canvas */
+    display: block; /* Avoid extra space below canvas */
+    /* width/height are set dynamically by JS */
+    max-width: 100%; /* Ensure it doesn't overflow parent horizontally */
+    max-height: 100%; /* Ensure it doesn't overflow parent vertically */
+}
