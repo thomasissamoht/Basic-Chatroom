@@ -10,9 +10,21 @@ const BACKEND_URL = 'http://localhost:53841'; // Or use import.meta.env.VITE_BAC
 function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState(''); // State for displaying errors
   const { login } = useAuth(); // Get the login function from context
   const navigate = useNavigate();
+
+  const applyDemoAccount = (account) => {
+    if (account === 'a') {
+      setUsername('demo_user_a');
+      setPassword('Passw0rd!123');
+      return;
+    }
+
+    setUsername('demo_user_b');
+    setPassword('Passw0rd!123');
+  };
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -40,7 +52,7 @@ function LoginPage() {
 
       // --- Handle Success ---
       console.log('Login successful:', data);
-      login(data); // Update auth context with token and user data from response
+      login(data, rememberMe); // Persist or session-store based on Remember Me
       navigate('/chat'); // Redirect to chat page on successful login
 
     } catch (err) {
@@ -56,6 +68,37 @@ function LoginPage() {
 
       {/* Display error messages */}
       {error && <p style={{ color: 'red', marginBottom: '15px' }}>{error}</p>}
+
+      <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', flexWrap: 'wrap' }}>
+        <button
+          type="button"
+          onClick={() => applyDemoAccount('a')}
+          style={{
+            border: '1px solid #cbd5e1',
+            background: '#f8fafc',
+            borderRadius: '8px',
+            padding: '6px 10px',
+            cursor: 'pointer',
+            fontSize: '0.9rem',
+          }}
+        >
+          Use demo_user_a
+        </button>
+        <button
+          type="button"
+          onClick={() => applyDemoAccount('b')}
+          style={{
+            border: '1px solid #cbd5e1',
+            background: '#f8fafc',
+            borderRadius: '8px',
+            padding: '6px 10px',
+            cursor: 'pointer',
+            fontSize: '0.9rem',
+          }}
+        >
+          Use demo_user_b
+        </button>
+      </div>
 
       <form className="login-form" onSubmit={handleLogin}>
         <input
@@ -74,6 +117,14 @@ function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
           required
         />
+        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', color: '#334155', fontSize: '0.95rem' }}>
+          <input
+            type="checkbox"
+            checked={rememberMe}
+            onChange={(e) => setRememberMe(e.target.checked)}
+          />
+          Remember me
+        </label>
         <button type="submit" className="login-button">Login</button>
       </form>
       <div className="auth-link">

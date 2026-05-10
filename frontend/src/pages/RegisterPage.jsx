@@ -53,7 +53,7 @@ function RegisterPage() {
       // --- Handle Success (Auto-Login) ---
       console.log('Registration successful:', data);
       // Assuming the backend returns token and user data on successful registration
-      login(data); // Update auth context immediately
+      login(data, true); // Persist login by default after successful registration
       navigate('/chat'); // Redirect directly to chat page
 
     } catch (err) {

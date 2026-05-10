@@ -5,6 +5,8 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ChatPage from './pages/ChatPage';
 import ProfilePage from './pages/ProfilePage';
+import DocsHomePage from './pages/DocsHomePage';
+import CollaborativeDocPage from './pages/CollaborativeDocPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import { useAuth } from './context/AuthContext';
 import './styles/index.css'; // Base styles
@@ -54,6 +56,7 @@ function App() {
                         {!user && <Link to="/login" className="navbar-link">Login</Link>}
                         {!user && <Link to="/register" className="navbar-link">Register</Link>}
                         {user && <Link to="/chat" className="navbar-link">Chat</Link>}
+                        {user && <Link to="/docs" className="navbar-link">Docs</Link>}
                         {user && <Link to="/profile" className="navbar-link">Profile</Link>}
                     </div>
                     <div className="navbar-right">
@@ -96,6 +99,8 @@ function App() {
                         <Route element={<ProtectedRoute />}>
                             {/* Routes accessible only when logged in */}
                             <Route path="/chat" element={<ChatPage />} />
+                            <Route path="/docs" element={<DocsHomePage />} />
+                            <Route path="/docs/:docId" element={<CollaborativeDocPage />} />
                             <Route path="/profile" element={<ProfilePage />} />
                             {/* Add other future protected routes here */}
                         </Route>

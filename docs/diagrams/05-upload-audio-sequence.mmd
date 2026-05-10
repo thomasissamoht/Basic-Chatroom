@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant FE as Frontend (MessageInput)
+    participant API as Express /api/upload
+    participant FS as Local File Storage
+    participant WS as Socket.IO Server
+    participant DB as MongoDB (Message)
+    participant Peers as Other Clients
+
+    User->>FE: Select audio file (mp3/wav/etc.)
+    FE->>API: POST /api/upload (multipart + JWT)
+    API->>FS: Save audio file
+    FS-->>API: File path ready
+    API-->>FE: { url, fileType:audio/*, originalName }
+
+    FE->>WS: emit file_message payload
+    WS->>DB: Save Message(type=audio)
+    DB-->>WS: Saved message
+    WS-->>FE: emit file_message to all
+    WS-->>Peers: emit file_message to all
+    FE-->>User: Render HTML audio player in chat

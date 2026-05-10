@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Basic Chatroom - System Design</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --ink: #0b1324;
+      --muted: #4b5565;
+      --accent: #0f766e;
+      --panel: #ffffff;
+      --line: #d9e2ec;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 10% 10%, #e6fffa 0%, #f6f8fb 35%, #f8fafc 100%);
+      color: var(--ink);
+    }
+
+    .slide {
+      width: min(1100px, 92vw);
+      min-height: 92vh;
+      margin: 2vh auto;
+      padding: 42px 48px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .slide:last-child { page-break-after: auto; }
+
+    h1, h2 {
+      margin: 0 0 14px;
+      line-height: 1.15;
+    }
+
+    h1 { font-size: 2.2rem; }
+    h2 { font-size: 1.6rem; color: var(--accent); }
+
+    p, li {
+      font-size: 1.05rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    ul { margin-top: 12px; }
+
+    .meta {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #e8fffb;
+      color: #0f766e;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .caption {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: #66788a;
+    }
+
+    .mermaid {
+      margin-top: 14px;
+      padding: 12px;
+      background: #fcfffe;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .slide {
+        margin: 0;
+        width: 100%;
+        min-height: 100vh;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        page-break-after: always;
+      }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      mermaid.initialize({ startOnLoad: false, theme: 'base', securityLevel: 'loose' });
+      await mermaid.run({ nodes: document.querySelectorAll('.mermaid') });
+      document.body.setAttribute('data-mermaid-ready', 'true');
+    });
+  </script>
+</head>
+<body>
+  <section class="slide">
+    <h1>Basic Chatroom</h1>
+    <h2>System Design / Solution Design</h2>
+    <p>
+      This deck explains architecture, data flow, and implementation choices of a full-stack chatroom app built with React, Node.js, Socket.IO, and MongoDB.
+    </p>
+  </section>
+
+  <section class="slide">
+    <h2>Project Scope</h2>
+    <ul>
+      <li>Secure user authentication with register/login and JWT.</li>
+      <li>Real-time chat via Socket.IO for low-latency message delivery.</li>
+      <li>Persistent storage of users, messages, and tasks in MongoDB.</li>
+      <li>Media upload support (image/video/audio) with Multer.</li>
+      <li>Protected routes and user profile customization.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <h2>System Architecture Diagram (Mermaid)</h2>
+    <div class="mermaid">
+flowchart LR
+    U[Users] --> FE[Frontend: React + Vite]
+
+    subgraph BE[Backend: Node.js + Express]
+      AUTH[JWT Auth]
+      REST[REST APIs]
+      WS[Socket.IO Gateway]
+      DOC[Collaborative Docs Service]
+      CHAT[Chat Message Service]
+      MEDIA[Media Upload Service]
+      TASK[Task Service]
+    end
+
+    FE -->|HTTP /api/auth, /api/docs, /api/tasks, /api/upload| REST
+    FE -->|WebSocket: chat_message, file_message, doc_content_change| WS
+
+    REST --> AUTH
+    REST --> DOC
+    REST --> TASK
+    REST --> MEDIA
+
+    WS --> CHAT
+    WS --> DOC
+    WS --> TASK
+
+    CHAT --> MDB[(MongoDB)]
+    DOC --> MDB
+    TASK --> MDB
+    AUTH --> MDB
+
+    MEDIA --> FILES[(Local Storage /public/uploads)]
+
+    classDef client fill:#e0f2fe,stroke:#0369a1,stroke-width:1px,color:#0f172a;
+    classDef service fill:#ecfdf5,stroke:#047857,stroke-width:1px,color:#0f172a;
+    classDef data fill:#fff7ed,stroke:#c2410c,stroke-width:1px,color:#0f172a;
+
+    class U,FE client;
+    class AUTH,REST,WS,DOC,CHAT,MEDIA,TASK service;
+    class MDB,FILES data;
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2>User Action Diagram: Send Text Message</h2>
+    <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User
+    participant FE as Frontend (ChatPage)
+    participant WS as Socket.IO Server
+    participant DB as MongoDB (Message)
+    participant Peers as Other Clients
+
+    User->>FE: Type and click Send
+    FE->>WS: emit chat_message { message, type:text }
+    WS->>DB: Save new Message document
+    DB-->>WS: Saved message + timestamp
+    WS-->>FE: broadcast chat_message (including sender)
+    WS-->>Peers: broadcast chat_message
+    FE-->>User: Render message in chat window
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2>User Action Diagram: Upload GIF</h2>
+    <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User
+    participant FE as Frontend (MessageInput)
+    participant API as Express /api/upload
+    participant FS as Local File Storage
+    participant WS as Socket.IO Server
+    participant DB as MongoDB (Message)
+    participant Peers as Other Clients
+
+    User->>FE: Select GIF file
+    FE->>API: POST /api/upload (Bearer token + multipart file)
+    API->>FS: Store GIF in /public/uploads
+    FS-->>API: Stored file path
+    API-->>FE: { url, fileType:image/gif, originalName }
+
+    FE->>WS: emit file_message { url, fileType, originalName }
+    WS->>DB: Save Message(type=image, url, metadata)
+    DB-->>WS: Saved
+    WS-->>FE: broadcast file_message
+    WS-->>Peers: broadcast file_message
+    FE-->>User: Render GIF preview in chat
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2>User Action Diagram: Upload Image</h2>
+    <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User
+    participant FE as Frontend (MessageInput)
+    participant API as Express /api/upload
+    participant FS as Local File Storage
+    participant WS as Socket.IO Server
+    participant DB as MongoDB (Message)
+    participant Peers as Other Clients
+
+    User->>FE: Select image (jpg/png/webp)
+    FE->>API: POST /api/upload (multipart + JWT)
+    API->>FS: Save image file
+    FS-->>API: File path ready
+    API-->>FE: { url, fileType:image/*, originalName }
+
+    FE->>WS: emit file_message payload
+    WS->>DB: Save Message(type=image)
+    DB-->>WS: Saved message
+    WS-->>FE: emit file_message to all
+    WS-->>Peers: emit file_message to all
+    FE-->>User: Show image thumbnail + open-in-new-tab link
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2>User Action Diagram: Upload Audio</h2>
+    <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User
+    participant FE as Frontend (MessageInput)
+    participant API as Express /api/upload
+    participant FS as Local File Storage
+    participant WS as Socket.IO Server
+    participant DB as MongoDB (Message)
+    participant Peers as Other Clients
+
+    User->>FE: Select audio file (mp3/wav/etc.)
+    FE->>API: POST /api/upload (multipart + JWT)
+    API->>FS: Save audio file
+    FS-->>API: File path ready
+    API-->>FE: { url, fileType:audio/*, originalName }
+
+    FE->>WS: emit file_message payload
+    WS->>DB: Save Message(type=audio)
+    DB-->>WS: Saved message
+    WS-->>FE: emit file_message to all
+    WS-->>Peers: emit file_message to all
+    FE-->>User: Render HTML audio player in chat
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2>User Action Diagram: Collaborative Editing</h2>
+    <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor UserA
+    actor UserB
+    participant FEA as Frontend A (CollaborativeDocPage)
+    participant FEB as Frontend B (CollaborativeDocPage)
+    participant WS as Socket.IO Server
+    participant DB as MongoDB (CodeDocument)
+
+    UserA->>FEA: Open /docs/interview-demo
+    FEA->>WS: emit join_text_doc { docId }
+    WS->>DB: Find or create document
+    DB-->>WS: Document content
+    WS-->>FEA: doc_loaded + participants
+
+    UserB->>FEB: Open same doc URL
+    FEB->>WS: emit join_text_doc { docId }
+    WS-->>FEA: doc_presence_update
+    WS-->>FEB: doc_loaded + participants
+
+    UserA->>FEA: Type text
+    FEA->>WS: emit doc_content_change { docId, content }
+    WS->>DB: Update document content + lastModified
+    WS-->>FEB: emit doc_updated { content, updatedBy:UserA }
+    FEB-->>UserB: Show updated text with UserA highlight
+
+    UserB->>FEB: Type text
+    FEB->>WS: emit doc_content_change
+    WS->>DB: Update document
+    WS-->>FEA: emit doc_updated { updatedBy:UserB }
+    FEA-->>UserA: Show updated text with UserB highlight
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2>Runtime Test Evidence (Integrated Browser)</h2>
+    <div class="grid-2">
+      <div>
+        <img src="screenshots/chat-media-demo.png" alt="Chat media upload screenshot" />
+        <div class="caption">Media in chat: image, GIF, and audio attachment message rendered in the conversation.</div>
+      </div>
+      <div>
+        <img src="screenshots/collab-doc-user-a.png" alt="Collaborative document page screenshot" />
+        <div class="caption">Google Docs-style shared text editor with document URL routing and live sync.</div>
+      </div>
+    </div>
+    <p><strong>Demo Accounts Used:</strong> demo_user_a / demo_user_b (password: Passw0rd!123)</p>
+  </section>
+
+  <section class="slide">
+    <h2>Live Collaboration Proof</h2>
+    <div>
+      <img src="screenshots/collab-doc-user-a.png" alt="Collaborative document screenshot" />
+      <div class="caption">Collaborative document view with live sync and participant colors.</div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2>Key Design Decisions</h2>
+    <ul>
+      <li>WebSocket + REST split: REST for CRUD/auth; Socket.IO for instant updates.</li>
+      <li>JWT-based stateless auth improves scalability for API nodes.</li>
+      <li>MongoDB schema model supports flexible message and task data.</li>
+      <li>Multer isolates media upload flow from chat business logic.</li>
+      <li>Frontend route guards protect chat/profile pages from unauthorized access.</li>
+    </ul>
+  </section>
+
+</body>
+</html>

@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant FE as Frontend (MessageInput)
+    participant API as Express /api/upload
+    participant FS as Local File Storage
+    participant WS as Socket.IO Server
+    participant DB as MongoDB (Message)
+    participant Peers as Other Clients
+
+    User->>FE: Select image (jpg/png/webp)
+    FE->>API: POST /api/upload (multipart + JWT)
+    API->>FS: Save image file
+    FS-->>API: File path ready
+    API-->>FE: { url, fileType:image/*, originalName }
+
+    FE->>WS: emit file_message payload
+    WS->>DB: Save Message(type=image)
+    DB-->>WS: Saved message
+    WS-->>FE: emit file_message to all
+    WS-->>Peers: emit file_message to all
+    FE-->>User: Show image thumbnail + open-in-new-tab link

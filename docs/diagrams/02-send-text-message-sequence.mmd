@@ -1,0 +1,15 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant FE as Frontend (ChatPage)
+    participant WS as Socket.IO Server
+    participant DB as MongoDB (Message)
+    participant Peers as Other Clients
+
+    User->>FE: Type and click Send
+    FE->>WS: emit chat_message { message, type:text }
+    WS->>DB: Save new Message document
+    DB-->>WS: Saved message + timestamp
+    WS-->>FE: broadcast chat_message (including sender)
+    WS-->>Peers: broadcast chat_message
+    FE-->>User: Render message in chat window

@@ -1,0 +1,31 @@
+sequenceDiagram
+    autonumber
+    actor UserA
+    actor UserB
+    participant FEA as Frontend A (CollaborativeDocPage)
+    participant FEB as Frontend B (CollaborativeDocPage)
+    participant WS as Socket.IO Server
+    participant DB as MongoDB (CodeDocument)
+
+    UserA->>FEA: Open /docs/interview-demo
+    FEA->>WS: emit join_text_doc { docId }
+    WS->>DB: Find or create document
+    DB-->>WS: Document content
+    WS-->>FEA: doc_loaded + participants
+
+    UserB->>FEB: Open same doc URL
+    FEB->>WS: emit join_text_doc { docId }
+    WS-->>FEA: doc_presence_update
+    WS-->>FEB: doc_loaded + participants
+
+    UserA->>FEA: Type text
+    FEA->>WS: emit doc_content_change { docId, content }
+    WS->>DB: Update document content + lastModified
+    WS-->>FEB: emit doc_updated { content, updatedBy:UserA }
+    FEB-->>UserB: Show updated text with UserA highlight
+
+    UserB->>FEB: Type text
+    FEB->>WS: emit doc_content_change
+    WS->>DB: Update document
+    WS-->>FEA: emit doc_updated { updatedBy:UserB }
+    FEA-->>UserA: Show updated text with UserB highlight

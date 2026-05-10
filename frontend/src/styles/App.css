@@ -20,11 +20,16 @@
 .chat-layout {
   display: flex;
   width: 100%;
-  max-width: 900px; /* Max width for sidebar + chat area */
+  max-width: 1200px; /* Allow wider chat capture area */
   gap: 20px; /* Space between sidebar and chat content */
   /* Ensure chat layout takes available height within app-container */
   height: 100%; /* Make chat-layout try to fill its container (.app-container) */
   /* Removed max-height, relying on height: 100% and parent flexbox */
+}
+
+/* Hide todo panel so runtime screenshots focus on chat functionality. */
+.todo-list-container {
+  display: none;
 }
 
 /* Container specifically for the chat window and input area */

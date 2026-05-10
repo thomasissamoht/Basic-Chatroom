@@ -4,56 +4,90 @@ import React, { createContext, useState, useContext } from 'react';
 // Create the context object
 const AuthContext = createContext(null);
 
+const TOKEN_KEY = 'chatToken';
+const USER_KEY = 'chatUser';
+
+const getStoredAuthState = () => {
+    const fromLocalToken = localStorage.getItem(TOKEN_KEY);
+    const fromLocalUser = localStorage.getItem(USER_KEY);
+    if (fromLocalToken && fromLocalUser) {
+        try {
+            return {
+                token: fromLocalToken,
+                user: JSON.parse(fromLocalUser),
+                rememberMe: true,
+            };
+        } catch (e) {
+            localStorage.removeItem(TOKEN_KEY);
+            localStorage.removeItem(USER_KEY);
+        }
+    }
+
+    const fromSessionToken = sessionStorage.getItem(TOKEN_KEY);
+    const fromSessionUser = sessionStorage.getItem(USER_KEY);
+    if (fromSessionToken && fromSessionUser) {
+        try {
+            return {
+                token: fromSessionToken,
+                user: JSON.parse(fromSessionUser),
+                rememberMe: false,
+            };
+        } catch (e) {
+            sessionStorage.removeItem(TOKEN_KEY);
+            sessionStorage.removeItem(USER_KEY);
+        }
+    }
+
+    return { token: null, user: null, rememberMe: false };
+};
+
 // Create the provider component
 export const AuthProvider = ({ children }) => {
-    // Initialize state directly to null (logged out)
-    // REMOVED: Reading from localStorage on initial load
-    const [authState, setAuthState] = useState({
-        token: null,
-        user: null,
-    });
+    const [authState, setAuthState] = useState(getStoredAuthState);
 
-    // Function to handle login: updates state in memory ONLY
-    const login = (authData) => {
+    // rememberMe=true persists across browser restarts; false keeps session-only auth.
+    const login = (authData, rememberMe = true) => {
         // authData expected to have { token, user: { id, username, email, profilePictureUrl } }
         if (authData.token && authData.user) {
-            // REMOVED: localStorage.setItem('chatToken', authData.token);
-            // REMOVED: localStorage.setItem('chatUser', JSON.stringify(authData.user));
-            // Update React state ONLY
-            setAuthState({ token: authData.token, user: authData.user });
-            console.log("Auth state set (In-Memory Login/Register):", authData);
+            const targetStorage = rememberMe ? localStorage : sessionStorage;
+            const otherStorage = rememberMe ? sessionStorage : localStorage;
+
+            otherStorage.removeItem(TOKEN_KEY);
+            otherStorage.removeItem(USER_KEY);
+            targetStorage.setItem(TOKEN_KEY, authData.token);
+            targetStorage.setItem(USER_KEY, JSON.stringify(authData.user));
+
+            setAuthState({ token: authData.token, user: authData.user, rememberMe });
+            console.log("Auth state set:", authData);
         } else {
             console.error("Login function called with invalid data:", authData);
         }
     };
 
-    // Function to update user data in memory ONLY
     const updateUser = (updatedUserData) => {
         // Expects updatedUserData = { id, username, email, profilePictureUrl }
-        if (updatedUserData && authState.token) { // Need existing token
-            // REMOVED: localStorage.setItem('chatUser', JSON.stringify(newUserState));
-            // Update React state ONLY
+        if (updatedUserData && authState.token) {
             const newUserState = { ...updatedUserData };
             setAuthState(prevState => ({
-                ...prevState, // Keep existing token
-                user: newUserState // Update user details
+                ...prevState,
+                user: newUserState
             }));
-            console.log("Auth state updated (In-Memory User Profile):", newUserState);
+
+            const targetStorage = authState.rememberMe ? localStorage : sessionStorage;
+            targetStorage.setItem(USER_KEY, JSON.stringify(newUserState));
+            console.log("Auth state updated:", newUserState);
         } else {
             console.error("UpdateUser function called with invalid data or missing token:", updatedUserData);
         }
     };
 
-
-    // Function to handle logout: clears state in memory ONLY
     const logout = () => {
-        // REMOVED: localStorage.removeItem('chatToken');
-        // REMOVED: localStorage.removeItem('chatUser');
-        // Clear React state ONLY
-        setAuthState({ token: null, user: null });
-        console.log("User logged out (In-Memory State Cleared).");
-        // Optional: force navigation if needed, although redirect logic in App.jsx should handle it
-        // window.location.href = '/login';
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+        sessionStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(USER_KEY);
+        setAuthState({ token: null, user: null, rememberMe: false });
+        console.log("User logged out.");
     };
 
     // Provide the current auth state and the functions to modify it

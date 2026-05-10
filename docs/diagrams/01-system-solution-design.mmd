@@ -1,0 +1,39 @@
+flowchart LR
+    U[Users] --> FE[Frontend: React + Vite]
+
+    subgraph BE[Backend: Node.js + Express]
+      AUTH[JWT Auth]
+      REST[REST APIs]
+      WS[Socket.IO Gateway]
+      DOC[Collaborative Docs Service]
+      CHAT[Chat Message Service]
+      MEDIA[Media Upload Service]
+      TASK[Task Service]
+    end
+
+    FE -->|HTTP /api/auth, /api/docs, /api/tasks, /api/upload| REST
+    FE -->|WebSocket: chat_message, file_message, doc_content_change| WS
+
+    REST --> AUTH
+    REST --> DOC
+    REST --> TASK
+    REST --> MEDIA
+
+    WS --> CHAT
+    WS --> DOC
+    WS --> TASK
+
+    CHAT --> MDB[(MongoDB)]
+    DOC --> MDB
+    TASK --> MDB
+    AUTH --> MDB
+
+    MEDIA --> FILES[(Local Storage /public/uploads)]
+
+    classDef client fill:#e0f2fe,stroke:#0369a1,stroke-width:1px,color:#0f172a;
+    classDef service fill:#ecfdf5,stroke:#047857,stroke-width:1px,color:#0f172a;
+    classDef data fill:#fff7ed,stroke:#c2410c,stroke-width:1px,color:#0f172a;
+
+    class U,FE client;
+    class AUTH,REST,WS,DOC,CHAT,MEDIA,TASK service;
+    class MDB,FILES data;

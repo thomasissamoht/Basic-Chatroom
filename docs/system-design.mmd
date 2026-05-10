@@ -1,0 +1,37 @@
+flowchart LR
+    U[Users on Browser] --> FE[React + Vite Frontend]
+
+    subgraph BE[Node.js Server on Express]
+      API[REST API Layer]
+      WS[Socket.IO Gateway]
+      AUTH[JWT Auth + Route Protection]
+      FILES[Multer Upload Service]
+      TASK[Task Module]
+      MSG[Message Module]
+    end
+
+    FE -->|HTTP /api/auth,/api/messages,/api/tasks| API
+    FE -->|WebSocket events| WS
+
+    API --> AUTH
+    API --> FILES
+    API --> TASK
+    API --> MSG
+
+    TASK --> MDB[(MongoDB)]
+    MSG --> MDB
+    AUTH --> MDB
+
+    FILES --> STORE[(Local File Storage\n/public/uploads)]
+
+    WS --> MSG
+    WS --> TASK
+    WS --> FE
+
+    classDef client fill:#e8f3ff,stroke:#1d4ed8,stroke-width:1px,color:#0b2545;
+    classDef service fill:#eafaf1,stroke:#0f766e,stroke-width:1px,color:#073b3a;
+    classDef data fill:#fff7ed,stroke:#c2410c,stroke-width:1px,color:#7c2d12;
+
+    class U,FE client;
+    class API,WS,AUTH,FILES,TASK,MSG service;
+    class MDB,STORE data;

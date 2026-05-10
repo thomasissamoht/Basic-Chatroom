@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant FE as Frontend (MessageInput)
+    participant API as Express /api/upload
+    participant FS as Local File Storage
+    participant WS as Socket.IO Server
+    participant DB as MongoDB (Message)
+    participant Peers as Other Clients
+
+    User->>FE: Select GIF file
+    FE->>API: POST /api/upload (Bearer token + multipart file)
+    API->>FS: Store GIF in /public/uploads
+    FS-->>API: Stored file path
+    API-->>FE: { url, fileType:image/gif, originalName }
+
+    FE->>WS: emit file_message { url, fileType, originalName }
+    WS->>DB: Save Message(type=image, url, metadata)
+    DB-->>WS: Saved
+    WS-->>FE: broadcast file_message
+    WS-->>Peers: broadcast file_message
+    FE-->>User: Render GIF preview in chat

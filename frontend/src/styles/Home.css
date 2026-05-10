@@ -3,7 +3,7 @@
 /* Styles for the main chat room card container */
 .chat-room {
     width: 100%;
-    max-width: 600px; /* Constrains the width of the chat interface */
+    max-width: none; /* Use available horizontal space for clearer screenshots */
     padding: 20px; /* Padding around the edge of the card */
     background-color: var(--card-background-color, #ffffff); /* Use variable from index.css or fallback */
     border-radius: 12px;
